@@ -1,6 +1,6 @@
 # Release: compatibility matrix and alpha checklist
 
-This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.1`, `nuxt@0.1.0-alpha.2`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Always publish with `--tag alpha`, never `--tag latest`. npm requires a `latest` dist-tag to exist and rejects deleting it (`400 Bad Request`), so a `latest` tag will exist; it must never be the install path people are told to use. `alpha` is the only supported pointer.
+This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.3`, `nuxt@0.1.0-alpha.3`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Always publish with `--tag alpha`, never `--tag latest`. npm requires a `latest` dist-tag to exist and rejects deleting it (`400 Bad Request`), so a `latest` tag will exist; it must never be the install path people are told to use. `alpha` is the only supported pointer.
 
 ## Compatibility matrix
 
@@ -36,7 +36,7 @@ The Vue OpenUI renderer is pre-1.0 and renders an empty wrapper under `renderToS
 
 Set `OPENUI_TELEMETRY_DISABLED=1` before every command in this checklist (PowerShell: `$env:OPENUI_TELEMETRY_DISABLED='1'`).
 
-1. Bump `version` in the two public packages `packages/vue/package.json` and `packages/nuxt/package.json` (currently `vue@0.1.0-alpha.1`, `nuxt@0.1.0-alpha.2`). The five private layers keep a matching version but are never published.
+1. Bump `version` in the two public packages `packages/vue/package.json` and `packages/nuxt/package.json` (currently both `0.1.0-alpha.3`). The five private layers keep a matching version but are never published.
    Keep the inter-package dependency current too: `packages/nuxt` must depend on the published `@nuxt-ui-genui/vue` **version**, never `workspace:*`. npm does not rewrite the pnpm `workspace:` protocol, so a published manifest keeps the raw specifier and every external install of the module fails — that is exactly what broke `@nuxt-ui-genui/nuxt@0.1.0-alpha.1`. `scripts/verify-packages.mjs` now fails on any `workspace:` specifier in `dependencies`, `optionalDependencies`, or `peerDependencies` (`devDependencies` are exempt).
 2. Add the release entry to the changelog (create or update a root `CHANGELOG.md`; no changelog file exists yet).
 3. `pnpm build` — exit 0.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-alpha.3 - 2026-12-03
+
+Both public packages now ship the same version. No library code changed; this is a packaging and documentation release.
+
+### Changes
+
+- `@nuxt-ui-genui/vue@0.1.0-alpha.3` — same runtime as alpha.1, with the corrected install/dist-tag guidance in the shipped README.
+- `@nuxt-ui-genui/nuxt@0.1.0-alpha.3` — pins `@nuxt-ui-genui/vue@0.1.0-alpha.3` (exact version, no `workspace:` specifier) so the pair installs in lockstep, and ships the corrected README.
+- `latest` is repointed at these versions after publish. It cannot be deleted: npm rejects `DELETE .../dist-tags/latest` with `400 Bad Request`. Install from `@alpha`.
+
 ## 0.1.0-alpha.2 - 2026-12-03
 
 `@nuxt-ui-genui/nuxt` only; `@nuxt-ui-genui/vue` stays at `0.1.0-alpha.1`.

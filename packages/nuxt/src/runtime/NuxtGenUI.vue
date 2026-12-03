@@ -2,8 +2,7 @@
 import { ref } from 'vue'
 import type { Component } from 'vue'
 import { Renderer, type ActionEvent, type Library, type McpClientLike, type OpenUIError, type ParseResult } from '@openuidev/vue-lang'
-import { provideGenUIContainerChildren } from '@nuxt-ui-genui/components'
-import { useRendererBridge, cleanDiagnosticNames } from './renderer-bridge'
+import { provideGenUIContainerChildren, useRendererBridge, cleanDiagnosticNames } from '@nuxt-ui-genui/vue'
 
 const props = withDefaults(defineProps<{
   response?: string | null

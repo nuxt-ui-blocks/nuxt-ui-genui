@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { GenUIMessage } from '@nuxt-ui-genui/chat'
+import type { GenUIMessage } from '@nuxt-ui-genui/vue'
 
 const props = defineProps<{
   message: GenUIMessage

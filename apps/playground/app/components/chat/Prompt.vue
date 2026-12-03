@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { GenUIChatStatus } from '@nuxt-ui-genui/chat'
+import type { GenUIChatStatus } from '@nuxt-ui-genui/vue'
 import type { FileWithStatus } from '~/types/chat'
 
 const props = withDefaults(defineProps<{

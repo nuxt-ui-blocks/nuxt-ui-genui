@@ -1,4 +1,4 @@
-import { responseChunks, type GenUIStreamChunk } from '@nuxt-ui-genui/core'
+import { autoAdapter, type GenUIStreamAdapter, type GenUIStreamChunk } from '@nuxt-ui-genui/core'
 import type { GenUIMessage } from './types'
 
 /** One chat turn handed to a transport. */
@@ -35,6 +35,12 @@ export interface GenUIFetchTransportOptions {
   credentials?: RequestCredentials
   /** Injectable fetch (tests, SSR, custom agents). */
   fetch?: typeof globalThis.fetch
+  /**
+   * Parser for the streamed response. Defaults to `autoAdapter`, which picks
+   * `text/plain`, SSE or NDJSON from the content type. Supply a custom adapter
+   * (or one of the built-ins) for any other wire format.
+   */
+  adapter?: GenUIStreamAdapter
 }
 
 /**
@@ -44,7 +50,7 @@ export interface GenUIFetchTransportOptions {
  * or `application/x-ndjson` - all three are read as plain text chunks.
  */
 export function createFetchTransport(options: GenUIFetchTransportOptions): GenUITransport {
-  const { api, headers, credentials, fetch: fetchImpl = globalThis.fetch } = options
+  const { api, headers, credentials, fetch: fetchImpl = globalThis.fetch, adapter = autoAdapter } = options
   return async function transport(input) {
     const response = await fetchImpl(api, {
       method: 'POST',
@@ -60,6 +66,6 @@ export function createFetchTransport(options: GenUIFetchTransportOptions): GenUI
       const detail = await response.text().catch(() => '')
       throw new Error(`Chat request failed (${response.status})${detail ? `: ${detail.slice(0, 200)}` : ''}`)
     }
-    return responseChunks(response)
+    return adapter.parse(response)
   }
 }

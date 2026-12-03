@@ -1,6 +1,5 @@
 import { z } from 'zod/v4'
-import { defineGenUIComponent, type GenUIComponentGroup } from '@nuxt-ui-genui/core'
-import { CARD_CHILD_NAMES, createNuxtUILibrary } from '@nuxt-ui-genui/components'
+import { defineGenUIComponent, type GenUIComponentGroup, CARD_CHILD_NAMES, createNuxtUILibrary } from '@nuxt-ui-genui/vue'
 
 export const weatherCardDef = defineGenUIComponent({
   name: 'WeatherCard',

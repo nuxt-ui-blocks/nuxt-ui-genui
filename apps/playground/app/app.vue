@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provideGenUIUploader } from '@nuxt-ui-genui/components/upload'
+import { provideGenUIUploader } from '@nuxt-ui-genui/vue/upload'
 
 useHead({
   htmlAttrs: { lang: 'en' },

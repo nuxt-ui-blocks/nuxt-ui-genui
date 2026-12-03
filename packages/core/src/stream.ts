@@ -263,6 +263,55 @@ export async function* responseChunks(response: Response): AsyncGenerator<GenUIS
 }
 
 /**
+ * A pluggable parser for a streamed backend response.
+ *
+ * This is the framework's provider-agnostic seam for turning an HTTP response
+ * into OpenUI Lang. Any agent backend (LangGraph, Google ADK, Mastra, AG-UI,
+ * OpenUI Cloud, the Vercel AI SDK, a plain route, ...) can be plugged in by
+ * supplying a `parse(response)` implementation — no framework internals and
+ * no SDK-specific types are involved. The built-ins below cover the common
+ * wire formats; `autoAdapter` is the default used by `createFetchTransport`.
+ */
+export interface GenUIStreamAdapter {
+  parse(response: Response): AsyncIterable<string | GenUIStreamChunk>
+}
+
+/** Parse a `text/plain` OpenUI Lang stream (every chunk is a delta). */
+export const plainTextAdapter: GenUIStreamAdapter = {
+  async *parse(response) {
+    if (!response.body) return
+    for await (const text of readTextChunks(response.body)) {
+      if (text) yield { text, mode: 'delta' }
+    }
+  }
+}
+
+/** Parse an SSE stream (`data:` events, including OpenAI / AI SDK payloads). */
+export const sseAdapter: GenUIStreamAdapter = {
+  async *parse(response) {
+    if (!response.body) return
+    yield* parseSSEChunksDetailed(response.body)
+  }
+}
+
+/** Parse an NDJSON stream (one JSON payload per line). */
+export const ndjsonAdapter: GenUIStreamAdapter = {
+  async *parse(response) {
+    if (!response.body) return
+    yield* parseNDJSONChunksDetailed(response.body)
+  }
+}
+
+/**
+ * Choose the wire format from the response content type. This is the default
+ * adapter: `text/event-stream` -> SSE, `application/x-ndjson` -> NDJSON,
+ * anything else -> plain text deltas.
+ */
+export const autoAdapter: GenUIStreamAdapter = {
+  parse: responseChunks
+}
+
+/**
  * Read any streamed response body as OpenUI Lang text chunks.
  *
  * The wire format is chosen from the content type, so the same helper reads a

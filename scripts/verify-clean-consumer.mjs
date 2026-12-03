@@ -1,25 +1,30 @@
 #!/usr/bin/env node
 // Clean-consumer check — Task 5 ("Release validation scripts and CI").
 //
+// The alpha publish set is EXACTLY two public packages:
+//   - @nuxt-ui-genui/vue
+//   - @nuxt-ui-genui/nuxt
+// Shared layers are `private: true` and bundled, never published.
+//
 // 1. Runs `pnpm pack --json --pack-destination .release/tarballs` in each of
-//    the seven `packages/*` dirs. `pnpm pack` (unlike `npm pack`) rewrites the
-//    pnpm-only `workspace:*` sibling specs to a concrete version in the
+//    the two public `packages/*` dirs. `pnpm pack` (unlike `npm pack`) rewrites
+//    the pnpm-only `workspace:*` sibling specs to a concrete version in the
 //    published package.json; plain npm cannot install a `workspace:` tarball.
 // 2. Writes `.release/consumer/package.json` with `file:` dependencies and
-//    `overrides` for all seven tarballs (the overrides force sibling deps to
-//    resolve to the local tarballs), plus peers: nuxt@^4.1.0, @nuxt/ui@^4.12.0,
-//    vue@^3.5.0, @openuidev/vue-lang@^0.4.2, zod@^4.0.0.
+//    `overrides` for both tarballs (the overrides force sibling deps to the
+//    local tarballs), plus peers: nuxt@^4.1.0, @nuxt/ui@^4.12.0, vue@^3.5.0,
+//    @openuidev/vue-lang@^0.4.2, zod@^4.0.0.
 // 3. Runs `npm install --no-audit --no-fund --ignore-scripts` in
 //    `.release/consumer` — requires registry network access (documented here).
 // 4. Writes and runs `.release/consumer/check.mjs`: `import.meta.resolve` for
-//    every declared entry, then imports the server-safe packages and asserts
-//    the named exports:
-//      - @nuxt-ui-genui/core  -> createGenUILibrary, generateGenUISystemPrompt
-//      - @nuxt-ui-genui/chat  -> createGenUIChat
-//      - @nuxt-ui-genui/ai-sdk -> streamGenUIText
-//      - @nuxt-ui-genui/server (server-safe; loads without named assertions)
-//    The `/sfc` and `/nuxt` entries are resolved but never imported at
-//    runtime.
+//    every declared entry, then imports the two loadable public entries and
+//    asserts named exports:
+//      - @nuxt-ui-genui/vue       -> createGenUILibrary, createNuxtUILibrary,
+//                                   generateGenUISystemPrompt, createGenUIChat,
+//                                   createFetchTransport, autoAdapter, createGenUI
+//      - @nuxt-ui-genui/vue/server -> server-safe core + server helpers
+//    The `/sfc`, `/upload`, `/markdown`, `/form-context` and `/nuxt*` entries
+//    are resolved but never imported at runtime (client-only / Nuxt-only).
 //
 // Exits non-zero on any failure.
 
@@ -31,6 +36,8 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const tarballsDir = path.join(root, ".release", "tarballs");
 const consumerDir = path.join(root, ".release", "consumer");
+
+const PUBLIC_PACKAGES = ["@nuxt-ui-genui/nuxt", "@nuxt-ui-genui/vue"];
 
 function packPackage(pkgDir) {
   // pnpm rewrites `workspace:*` dependencies to a concrete version when
@@ -56,7 +63,7 @@ function packPackage(pkgDir) {
 }
 
 function packageDirs() {
-  // Same enumeration as verify-packages.mjs: packages/* with valid name/version.
+  // Same enumeration as verify-packages.mjs: public packages/* only.
   const packagesRoot = path.join(root, "packages");
   const dirs = [];
   for (const entry of readdirSync(packagesRoot, { withFileTypes: true })) {
@@ -68,6 +75,7 @@ function packageDirs() {
     } catch {
       continue;
     }
+    if (pkg && pkg.private === true) continue;
     if (pkg && typeof pkg.name === "string" && pkg.name && typeof pkg.version === "string" && pkg.version) {
       dirs.push({ dir: path.join(packagesRoot, entry.name), name: pkg.name });
     }
@@ -77,28 +85,22 @@ function packageDirs() {
 }
 
 const ENTRIES = [
-  "@nuxt-ui-genui/core",
-  "@nuxt-ui-genui/chat",
-  "@nuxt-ui-genui/server",
-  "@nuxt-ui-genui/ai-sdk",
-  "@nuxt-ui-genui/ai-sdk/chat",
-  "@nuxt-ui-genui/components",
-  "@nuxt-ui-genui/components/sfc",
-  "@nuxt-ui-genui/components/markdown",
-  "@nuxt-ui-genui/components/upload",
-  "@nuxt-ui-genui/components/form-context",
-  "@nuxt-ui-genui/chat-ui",
+  "@nuxt-ui-genui/vue",
+  "@nuxt-ui-genui/vue/sfc",
+  "@nuxt-ui-genui/vue/upload",
+  "@nuxt-ui-genui/vue/form-context",
+  "@nuxt-ui-genui/vue/markdown",
+  "@nuxt-ui-genui/vue/server",
   "@nuxt-ui-genui/nuxt",
+  "@nuxt-ui-genui/nuxt/runtime",
   "@nuxt-ui-genui/nuxt/vue-plugin",
 ];
 
-// Server-safe packages: imported at runtime; `names` are the named exports asserted.
-// The `/sfc` and `/nuxt` entries are intentionally not imported (only resolved).
+// Public entries imported at runtime; `names` are the named exports asserted.
+// The client-only / Nuxt-only subpaths above are intentionally not imported.
 const NAMED_EXPORTS = [
-  ["@nuxt-ui-genui/core", ["createGenUILibrary", "generateGenUISystemPrompt"]],
-  ["@nuxt-ui-genui/chat", ["createGenUIChat"]],
-  ["@nuxt-ui-genui/ai-sdk", ["streamGenUIText"]],
-  ["@nuxt-ui-genui/server", []],
+  ["@nuxt-ui-genui/vue", ["createGenUILibrary", "createNuxtUILibrary", "generateGenUISystemPrompt", "createGenUIChat", "createFetchTransport", "autoAdapter", "createGenUI"]],
+  ["@nuxt-ui-genui/vue/server", ["createGenUILibrary", "generateGenUISystemPrompt", "autoAdapter", "createGenUIChatHandler"]],
 ];
 
 const CHECK_SRC = `const entries = ${JSON.stringify(ENTRIES)};
@@ -113,11 +115,11 @@ for (const entry of entries) {
 for (const [pkgName, names] of namedExports) {
   const mod = await import(resolved.get(pkgName));
   for (const name of names) {
-    if (typeof mod[name] !== "function") {
-      throw new Error(pkgName + " does not export " + name + " as a function");
+    if (mod[name] === undefined) {
+      throw new Error(pkgName + " does not export " + name);
     }
   }
-  console.log("[verify-consumer] ok " + pkgName + (names.length ? " exports " + names.join(", ") : " (server-safe, loads)"));
+  console.log("[verify-consumer] ok " + pkgName + (names.length ? " exports " + names.join(", ") : " (loads)"));
 }
 console.log("[verify-consumer] all declared entries resolved");
 `;
@@ -130,8 +132,13 @@ function fail(message, extra) {
 
 function main() {
   const dirs = packageDirs();
-  if (!dirs.length) {
-    fail("no packages/* with valid name/version found");
+  const names = dirs.map(d => d.name).sort((a, b) => a.localeCompare(b));
+  const expected = [...PUBLIC_PACKAGES].sort((a, b) => a.localeCompare(b));
+  if (names.length !== expected.length || names.some((n, i) => n !== expected[i])) {
+    fail(`public package set is [${names.join(", ")}], expected [${expected.join(", ")}]`);
+  }
+  if (!ENTRIES.some(e => e === "@nuxt-ui-genui/nuxt") || !ENTRIES.some(e => e === "@nuxt-ui-genui/vue")) {
+    fail("ENTRIES must include both public root packages");
   }
 
   mkdirSync(tarballsDir, { recursive: true });

@@ -9,20 +9,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^3.0.139",
     "@comark/vue": "^0.9.1",
     "@iconify-json/lucide": "^1.2.0",
-    "@nuxt-ui-genui/ai-sdk": "workspace:*",
-    "@nuxt-ui-genui/chat": "workspace:*",
-    "@nuxt-ui-genui/components": "workspace:*",
-    "@nuxt-ui-genui/core": "workspace:*",
     "@nuxt-ui-genui/nuxt": "workspace:*",
+    "@nuxt-ui-genui/vue": "workspace:*",
     "@nuxt/ui": "^4.12.0",
     "@openuidev/vue-lang": "^0.4.2",
     "@shikijs/langs": "^4.6.0",
     "@tanstack/charts": "^1.5.0",
     "@vueuse/core": "^15.0.0",
-    "ai": "^6.0.325",
     "dompurify": "^3.2.0",
     "marked": "^15.0.0",
     "nuxt": "^4.1.0",
@@ -32,6 +27,8 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@ai-sdk/openai": "^3.0.139",
+    "ai": "^6.0.325",
     "vitest": "^3.2.7"
   }
 }

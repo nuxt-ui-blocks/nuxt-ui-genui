@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useClipboard } from '@vueuse/core'
-import { collectAssistantText, type GenUIMessage } from '@nuxt-ui-genui/chat'
+import { collectAssistantText, type GenUIMessage } from '@nuxt-ui-genui/vue'
 
 const props = defineProps<{
   message: GenUIMessage & { createdAt?: string | Date }

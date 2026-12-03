@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { streamGenUI, streamGenUIText } from '../src/index'
+import { streamGenUI, streamGenUIText } from '../server/utils/ai-sdk-transport'
 import type { UIMessage } from 'ai'
 
 const userMessage = (text: string): UIMessage => ({
@@ -8,8 +8,10 @@ const userMessage = (text: string): UIMessage => ({
   parts: [{ type: 'text', text }]
 }) as never as UIMessage
 
-describe('streamGenUI', () => {
-  it('mock path streams the program into a UI-message response containing the Lang program', async () => {
+// The deterministic mock path of the OPTIONAL demo transport. The published
+// framework has no AI SDK dependency — see server/utils/ai-sdk-transport.ts.
+describe('demo AI SDK transport (mock path)', () => {
+  it('streamGenUI streams the program into a UI-message response', async () => {
     const program = 'root = Card("T", [note])\nnote = TextContent("hello mock")'
     const res = await streamGenUI({ systemPrompt: 'sys', messages: [userMessage('anything')], mockProgram: program })
     const text = await res.text()
@@ -18,14 +20,12 @@ describe('streamGenUI', () => {
     expect(text).toContain('Card(')
   })
 
-  it('a missing mockProgram streams an empty response without throwing', async () => {
+  it('a missing mockProgram streams an empty UI-message response without throwing', async () => {
     const res = await streamGenUI({ systemPrompt: 'sys', messages: [userMessage('x')] })
     expect(res.status).toBe(200)
   })
-})
 
-describe('streamGenUIText', () => {
-  it('mock path streams the program as plain text', async () => {
+  it('streamGenUIText streams the program as plain text', async () => {
     const program = 'root = Card("T", [note])\nnote = TextContent("hello text")'
     const res = await streamGenUIText({ systemPrompt: 'sys', messages: [userMessage('anything')], mockProgram: program })
     const text = await res.text()
@@ -35,9 +35,8 @@ describe('streamGenUIText', () => {
     expect(text).toContain('Card(')
   })
 
-  it('a missing mockProgram streams an empty response without throwing', async () => {
+  it('a missing mockProgram streams an empty plain-text response without throwing', async () => {
     const res = await streamGenUIText({ systemPrompt: 'sys', messages: [userMessage('x')] })
     expect(res.status).toBe(200)
   })
 })
-

@@ -15,8 +15,8 @@ vi.mock('~/lib/library', () => ({
   promptOptions: mocks.promptOptions
 }))
 vi.mock('~/lib/demo-program', () => ({ pickProgram: mocks.pickProgram }))
-vi.mock('@nuxt-ui-genui/core', () => ({ generateGenUISystemPrompt: mocks.generateGenUISystemPrompt }))
-vi.mock('@nuxt-ui-genui/ai-sdk', () => ({
+vi.mock('@nuxt-ui-genui/vue/server', () => ({ generateGenUISystemPrompt: mocks.generateGenUISystemPrompt }))
+vi.mock('../server/utils/ai-sdk-transport', () => ({
   streamGenUI: mocks.streamGenUI,
   streamGenUIText: mocks.streamGenUIText
 }))

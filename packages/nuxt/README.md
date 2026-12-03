@@ -2,6 +2,12 @@
 
 The Nuxt module of the Nuxt GenUI framework — and a plain-Vue plugin.
 
+> Alpha preview (`0.1.0-alpha.2`). Install with the `alpha` tag only — never `latest`.
+
+```sh
+npm install @nuxt-ui-genui/nuxt@alpha @nuxt-ui-genui/vue@alpha @nuxt/ui vue zod @openuidev/vue-lang
+```
+
 ## Nuxt host
 
 ```ts

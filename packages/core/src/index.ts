@@ -12,7 +12,11 @@ export {
   parseSSEChunksDetailed,
   parseNDJSONChunksDetailed,
   responseChunks,
-  toTextStreamResponse
+  toTextStreamResponse,
+  plainTextAdapter,
+  sseAdapter,
+  ndjsonAdapter,
+  autoAdapter
 } from './stream'
-export type { GenUIStreamChunk } from './stream'
+export type { GenUIStreamChunk, GenUIStreamAdapter } from './stream'
 export type { GenUILibrary, GenUILibraryLike, GenUILibrarySpec, GenUIComponentGroup } from './types'

@@ -1,13 +1,13 @@
-import type { GenUILiveOptions } from '@nuxt-ui-genui/ai-sdk'
+import type { GenUILiveOptions } from './ai-sdk-transport'
 
 /**
  * Playground-only environment convention.
  *
- * The `GENAI_*` variables and these resolvers are NOT part of the
- * `@nuxt-ui-genui/*` adapter contract: `@nuxt-ui-genui/ai-sdk` receives `live`
- * fully injected (`apiKey`, `baseURL`, `model`) and never reads `process.env`.
- * This helper is where the playground chooses mock vs live and supplies the
- * local gateway defaults.
+ * The `GENAI_*` variables and these resolvers are NOT part of the published
+ * framework contract: the demo's optional AI SDK transport (see
+ * `./ai-sdk-transport.ts`) receives `live` fully injected (`apiKey`, `baseURL`,
+ * `model`) and never reads `process.env`. This helper is where the playground
+ * chooses mock vs live and supplies the local gateway defaults.
  */
 type GenUIEnv = Record<string, string | undefined>
 

@@ -10,7 +10,7 @@ Provider-agnostic generative UI for Vue and Nuxt UI. OpenUI Lang in, allowlisted
 npm install @nuxt-ui-genui/vue@alpha @nuxt/ui vue zod @openuidev/vue-lang
 ```
 
-Version `0.1.0-alpha.1` is published under the `alpha` tag; install with `@alpha`. npm requires a `latest` tag to exist and rejects deleting it (`400 Bad Request`), so one exists — never install from `latest`.
+Version `0.1.0-alpha.3` is published under the `alpha` tag; install with `@alpha`. npm requires a `latest` tag to exist and rejects deleting it (`400 Bad Request`), so one exists — never install from `latest`.
 
 ## What you get
 

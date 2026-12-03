@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { streamGenUI, streamGenUIText } from '@nuxt-ui-genui/ai-sdk'
+import { streamGenUI, streamGenUIText } from '../server/utils/ai-sdk-transport'
 import {
   GenUIProviderConfigError,
   planChatRequest,

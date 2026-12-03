@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vue"]
+  },
+  "include": ["src", "build.config.ts", "scripts"],
+  "exclude": ["dist"]
+}

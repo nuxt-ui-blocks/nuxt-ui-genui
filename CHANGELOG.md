@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.1.0-alpha.3 - 2026-12-03
+
+Both public packages now ship the same version. No library code changed; this is a packaging and documentation release.
+
+### Changes
+
+- `@nuxt-ui-genui/vue@0.1.0-alpha.3` — same runtime as alpha.1, with the corrected install/dist-tag guidance in the shipped README.
+- `@nuxt-ui-genui/nuxt@0.1.0-alpha.3` — pins `@nuxt-ui-genui/vue@0.1.0-alpha.3` (exact version, no `workspace:` specifier) so the pair installs in lockstep, and ships the corrected README.
+- `latest` is repointed at these versions after publish. It cannot be deleted: npm rejects `DELETE .../dist-tags/latest` with `400 Bad Request`. Install from `@alpha`.
+
+## 0.1.0-alpha.2 - 2026-12-03
+
+`@nuxt-ui-genui/nuxt` only; `@nuxt-ui-genui/vue` stays at `0.1.0-alpha.1`.
+
+### Fixes
+
+- Ship a real version for the inter-package dependency. `@nuxt-ui-genui/nuxt@0.1.0-alpha.1` was published with `"@nuxt-ui-genui/vue": "workspace:*"` in `dependencies`; npm does not rewrite the pnpm workspace protocol, so every external install failed. The manifest now pins `0.1.0-alpha.1`.
+- `scripts/verify-packages.mjs` fails when a published dependency (`dependencies`, `optionalDependencies`, `peerDependencies`) still uses a `workspace:` specifier, so the regression cannot ship again. `devDependencies` stay exempt.
+
+### Verification
+
+- Both packages installed from the public registry into fresh consumer apps and rendered a streamed/static OpenUI program in the browser: a Vite + Vue 3 app with custom renderers (`@nuxt-ui-genui/vue`), and a Nuxt 4 + Nuxt UI app using the module and built-in SFCs (`@nuxt-ui-genui/nuxt`). Zero console errors in both.
+
+### Docs
+
+- Correct the dist-tag guidance. npm requires a `latest` dist-tag and rejects deleting it (`400 Bad Request`), so the fix for a stale or broken `latest` is `npm dist-tag add <pkg>@<version> latest`, not `npm dist-tag rm`. `alpha` remains the only supported install pointer.
+
 ## 0.1.0-alpha.1 - 2026-11-22
 
 First alpha release. API is unstable; publish under the `alpha` npm tag only.

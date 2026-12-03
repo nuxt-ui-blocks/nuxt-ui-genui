@@ -8,6 +8,7 @@ export * from './types'
 export * from './parts'
 export { createLocalStorageAdapter, type GenUIStorageLike, type GenUIChatStorage } from './storage'
 export { createFetchTransport, type GenUITransport, type GenUITransportInput, type GenUIFetchTransportOptions } from './transport'
+export { plainTextAdapter, sseAdapter, ndjsonAdapter, autoAdapter, type GenUIStreamAdapter } from '@nuxt-ui-genui/core'
 
 export interface GenUIChat {
   /** The conversation, oldest first. */

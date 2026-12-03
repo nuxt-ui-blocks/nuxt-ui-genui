@@ -1,10 +1,10 @@
 ﻿<script setup lang="ts">
-import { createGenUIChat, collectAssistantText, isAssistantActive, type GenUIMessage } from '@nuxt-ui-genui/chat'
+import { createGenUIChat, collectAssistantText, isAssistantActive, type GenUIMessage } from '@nuxt-ui-genui/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BuiltinActionType, type ActionEvent, type Library } from '@openuidev/vue-lang'
 import { createPlaygroundLibrary } from '~/lib/library'
 import { useRoute, useRouter } from '#imports'
-import * as sfc from '@nuxt-ui-genui/components/sfc'
+import * as sfc from '@nuxt-ui-genui/vue/sfc'
 import WeatherCard from '~/components/WeatherCard.vue'
 import Prompt from '~/components/chat/Prompt.vue'
 

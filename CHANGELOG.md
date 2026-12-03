@@ -13,6 +13,10 @@
 
 - Both packages installed from the public registry into fresh consumer apps and rendered a streamed/static OpenUI program in the browser: a Vite + Vue 3 app with custom renderers (`@nuxt-ui-genui/vue`), and a Nuxt 4 + Nuxt UI app using the module and built-in SFCs (`@nuxt-ui-genui/nuxt`). Zero console errors in both.
 
+### Docs
+
+- Correct the dist-tag guidance. npm requires a `latest` dist-tag and rejects deleting it (`400 Bad Request`), so the fix for a stale or broken `latest` is `npm dist-tag add <pkg>@<version> latest`, not `npm dist-tag rm`. `alpha` remains the only supported install pointer.
+
 ## 0.1.0-alpha.1 - 2026-11-22
 
 First alpha release. API is unstable; publish under the `alpha` npm tag only.

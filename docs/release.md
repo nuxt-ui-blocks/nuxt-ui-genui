@@ -1,6 +1,6 @@
 # Release: compatibility matrix and alpha checklist
 
-This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag only; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.1`, `nuxt@0.1.0-alpha.2`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Never publish with the `latest` tag; always `--tag alpha`.
+This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.1`, `nuxt@0.1.0-alpha.2`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Always publish with `--tag alpha`, never `--tag latest`. npm requires a `latest` dist-tag to exist and rejects deleting it (`400 Bad Request`), so a `latest` tag will exist; it must never be the install path people are told to use. `alpha` is the only supported pointer.
 
 ## Compatibility matrix
 
@@ -47,7 +47,8 @@ Set `OPENUI_TELEMETRY_DISABLED=1` before every command in this checklist (PowerS
 8. Publish ONLY the two public packages from inside each package dir with `npm publish --tag alpha --access public`, in this order (nuxt depends on vue):
    1. `cd packages/vue && npm publish --tag alpha --access public`
    2. `cd packages/nuxt && npm publish --tag alpha --access public`
-   Confirm with `npm view @nuxt-ui-genui/vue@alpha version` and `npm view @nuxt-ui-genui/nuxt@alpha version`. **Never** use `--tag latest` or omit the tag. A git tag is optional and only created if the user asks for one.
+   Confirm with `npm view @nuxt-ui-genui/vue@alpha version` and `npm view @nuxt-ui-genui/nuxt@alpha version`. **Never** use `--tag latest` or omit the tag (omitting it publishes to `latest`). A git tag is optional and only created if the user asks for one.
+9. Keep `latest` harmless. npm **requires** a `latest` dist-tag and returns `400 Bad Request` for any `DELETE .../dist-tags/latest`, so it cannot be removed. After publishing, repoint it at the newest good version so a plain `npm install` never lands on a broken build: `npm dist-tag add @nuxt-ui-genui/<pkg>@<version> latest`. Use `npm view @nuxt-ui-genui/<pkg> dist-tags --json` to check.
 
 ## Rollback notes
 
@@ -57,6 +58,19 @@ Publishing is approval-gated in step 8 above. To undo a local, unpublished alpha
 - Restore the lockfile if it changed: `git checkout -- pnpm-lock.yaml`, then `pnpm install`.
 
 To roll back an accidentally published package: unpublish via npm within the unpublish window and delete the local `alpha` tags. All release changes are local commits — nothing was pushed, merged, or published without explicit approval.
+
+### Stale or broken `latest` dist-tag
+
+`latest` cannot be deleted (npm returns `400 Bad Request`). Move it instead:
+
+```sh
+npm dist-tag add @nuxt-ui-genui/vue@<good-version> latest
+npm dist-tag add @nuxt-ui-genui/nuxt@<good-version> latest
+npm view @nuxt-ui-genui/vue dist-tags --json
+npm view @nuxt-ui-genui/nuxt dist-tags --json
+```
+
+`dist-tag add` is a write operation and needs the user's OTP/web-auth.
 
 ## Reminder
 

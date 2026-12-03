@@ -1,5 +1,5 @@
-import type { GenUILiveOptions, StreamGenUIOptions } from '@nuxt-ui-genui/ai-sdk'
-import { streamGenUI, streamGenUIText } from '@nuxt-ui-genui/ai-sdk'
+import type { GenUILiveOptions, StreamGenUIOptions } from './ai-sdk-transport'
+import { streamGenUI, streamGenUIText } from './ai-sdk-transport'
 import { resolveGenUIMock, resolveGenUILive } from './genai'
 
 /**

@@ -1,5 +1,5 @@
 import { createPlaygroundLibrary, promptOptions } from '~/lib/library'
-import { generateGenUISystemPrompt } from '@nuxt-ui-genui/core'
+import { generateGenUISystemPrompt } from '@nuxt-ui-genui/vue/server'
 import { pickProgram } from '~/lib/demo-program'
 import { GenUIProviderConfigError, planChatRequest, resolveGenUIProvider } from '../utils/provider'
 

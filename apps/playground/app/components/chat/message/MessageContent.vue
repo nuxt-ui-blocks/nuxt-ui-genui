@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { isPartStreaming, isReasoningPart, isTextPart, type GenUIMessage } from '@nuxt-ui-genui/chat'
+import { isPartStreaming, isReasoningPart, isTextPart, type GenUIMessage } from '@nuxt-ui-genui/vue'
 import type { ActionEvent } from '@openuidev/vue-lang'
 import { PLAYGROUND_CARD_CHILDREN } from '~/lib/library'
 

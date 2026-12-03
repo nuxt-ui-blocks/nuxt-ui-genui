@@ -11,7 +11,7 @@ What you get:
 
 The published surface is exactly two packages: `@nuxt-ui-genui/vue` (Vue 3 / Nuxt UI, any framework) and `@nuxt-ui-genui/nuxt` (Nuxt module + `<NuxtGenUI>`). Everything else is bundled into those two.
 
-> **Alpha preview.** `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are published under the **`alpha` tag only** — never `latest`. Current alpha: `vue@0.1.0-alpha.1`, `nuxt@0.1.0-alpha.2`. The API is unstable. This project targets **Nuxt 4 + Nuxt UI 4 only** and is built on the pre-1.0 `@openuidev/vue-lang` 0.4.x renderer. See the [release guide](docs/release.md) for the compatibility matrix and the alpha release checklist. The playground chat route is demo-only — no auth, authorization, rate limiting, or production middleware.
+> **Alpha preview.** `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are published under the **`alpha` tag**; install with `@alpha`. Current alpha: `vue@0.1.0-alpha.1`, `nuxt@0.1.0-alpha.2`. Never publish with `--tag latest`. npm requires a `latest` tag to exist and rejects any attempt to delete it (`400 Bad Request`), so one exists; keep it pinned to the newest good version and treat `alpha` as the only stable pointer. The API is unstable. This project targets **Nuxt 4 + Nuxt UI 4 only** and is built on the pre-1.0 `@openuidev/vue-lang` 0.4.x renderer. See the [release guide](docs/release.md) for the compatibility matrix and the alpha release checklist. The playground chat route is demo-only — no auth, authorization, rate limiting, or production middleware.
 
 Verified for this alpha: `pnpm build`, `pnpm typecheck`, `pnpm test`, and `pnpm verify:release` pass, and both the dev server and the built production server were smoke-tested in a browser (streamed full card render, plain-text `/api/chat`, generated form submit to `/api/operations`, no console errors).
 
@@ -41,7 +41,7 @@ Use the published alpha in your app:
 npm install @nuxt-ui-genui/vue@alpha @nuxt-ui-genui/nuxt@alpha @nuxt/ui vue zod @openuidev/vue-lang
 ```
 
-The `@alpha` suffix is required: only the `alpha` dist-tag is published. Do not use `latest` or omit the tag. With pnpm: `pnpm add @nuxt-ui-genui/vue@alpha @nuxt-ui-genui/nuxt@alpha @nuxt/ui zod @openuidev/vue-lang`.
+The `@alpha` suffix is required: `alpha` is the supported dist-tag. A `latest` tag also exists because npm requires one (it rejects deleting it with `400 Bad Request`), so never install from `latest` or omit the tag. With pnpm: `pnpm add @nuxt-ui-genui/vue@alpha @nuxt-ui-genui/nuxt@alpha @nuxt/ui zod @openuidev/vue-lang`.
 
 To work from source instead:
 

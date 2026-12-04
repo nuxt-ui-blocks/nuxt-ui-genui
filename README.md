@@ -1,4 +1,9 @@
-# @nuxt-ui-genui
+# nuxt-ui-genui
+
+[![npm @nuxt-ui-genui/vue](https://img.shields.io/npm/v/@nuxt-ui-genui/vue/alpha?label=@nuxt-ui-genui%2Fvue&logo=npm)](https://www.npmjs.com/package/@nuxt-ui-genui/vue)
+[![npm @nuxt-ui-genui/nuxt](https://img.shields.io/npm/v/@nuxt-ui-genui/nuxt/alpha?label=@nuxt-ui-genui%2Fnuxt&logo=npm)](https://www.npmjs.com/package/@nuxt-ui-genui/nuxt)
+[![CI](https://github.com/nuxt-ui-blocks/nuxt-ui-genui/actions/workflows/ci.yml/badge.svg)](https://github.com/nuxt-ui-blocks/nuxt-ui-genui/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Generative UI for Nuxt 4. Your model returns [OpenUI Lang](https://www.openui.com/docs/openui-lang/overview); this library renders it as allowlisted [Nuxt UI](https://ui.nuxt.com/) components such as cards, charts, tables, forms, and dialogs while the response streams in.
 
@@ -11,9 +16,23 @@ What you get:
 
 The published surface is exactly two packages: `@nuxt-ui-genui/vue` (Vue 3 / Nuxt UI, any framework) and `@nuxt-ui-genui/nuxt` (Nuxt module + `<NuxtGenUI>`). Everything else is bundled into those two.
 
-> **Alpha preview.** `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are published under the **`alpha` tag**; install with `@alpha`. Current alpha: `vue@0.1.0-alpha.3`, `nuxt@0.1.0-alpha.3`. Never publish with `--tag latest`. npm requires a `latest` tag to exist and rejects any attempt to delete it (`400 Bad Request`), so one exists; keep it pinned to the newest good version and treat `alpha` as the only stable pointer. The API is unstable. This project targets **Nuxt 4 + Nuxt UI 4 only** and is built on the pre-1.0 `@openuidev/vue-lang` 0.4.x renderer. See the [release guide](docs/release.md) for the compatibility matrix and the alpha release checklist. The playground chat route is demo-only — no auth, authorization, rate limiting, or production middleware.
+> **Alpha preview.** `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are published under the **`alpha`** tag; install with `@alpha`. Current alpha: `vue@0.1.0-alpha.3`, `nuxt@0.1.0-alpha.3`. The API is unstable. This project targets **Nuxt 4 + Nuxt UI 4 only** and is built on the pre-1.0 `@openuidev/vue-lang` 0.4.x renderer. Never publish with `--tag latest`; npm requires a `latest` tag to exist (it rejects deletion) but `alpha` is the supported pointer. See the [release guide](docs/release.md) for the compatibility matrix and checklist. The playground chat route is demo-only — no auth, authorization, rate limiting, or production middleware.
 
 Verified for this alpha: `pnpm build`, `pnpm typecheck`, `pnpm test`, and `pnpm verify:release` pass, and both the dev server and the built production server were smoke-tested in a browser (streamed full card render, plain-text `/api/chat`, generated form submit to `/api/operations`, no console errors).
+
+## Contents
+
+- [How it works](#how-it-works)
+- [Quick start](#quick-start)
+- [Packages](#packages)
+- [Component catalog](#component-catalog)
+- [Live and deterministic demo](#live-and-deterministic-demo)
+- [Integrating a backend](#integrating-a-backend)
+- [Host responsibilities and limits](#host-responsibilities-and-limits)
+- [Commands](#commands)
+- [Contributing](#contributing)
+- [Learn more](#learn-more)
+- [License](#license)
 
 ## How it works
 
@@ -31,45 +50,58 @@ User prompt → /api/chat → model → OpenUI Lang text → chat client → ren
 
 ### Prerequisites
 
-- Node.js 20.19+ (or 22.12+)
-- pnpm 9+
-- A Nuxt 4 app with Nuxt UI 4
+- Node.js 20.19+ (or 22.12+); pnpm 9+ (npm works too).
+- **Nuxt path:** a Nuxt 4 app with Nuxt UI 4.
+- **Plain Vue path:** Vue 3 plus your own renderers — Nuxt UI SFCs require a Nuxt build (see [Plain Vue 3 hosts](#plain-vue-3-hosts)).
+- If you use `@nuxt-ui-genui/vue/sfc`, add `@tanstack/charts ^1.5.0` (optional peer used by `Chart`).
+- Keep `ssr: false` until the upstream renderer supports SSR (see [Host responsibilities and limits](#host-responsibilities-and-limits)).
 
-Use the published alpha in your app:
-
-```bash
-npm install @nuxt-ui-genui/vue@alpha @nuxt-ui-genui/nuxt@alpha @nuxt/ui vue zod @openuidev/vue-lang
-```
-
-The `@alpha` suffix is required: `alpha` is the supported dist-tag. A `latest` tag also exists because npm requires one (it rejects deleting it with `400 Bad Request`), so never install from `latest` or omit the tag. With pnpm: `pnpm add @nuxt-ui-genui/vue@alpha @nuxt-ui-genui/nuxt@alpha @nuxt/ui zod @openuidev/vue-lang`.
-
-To work from source instead:
+### Install
 
 ```bash
-git clone https://github.com/nuxt-ui-blocks/nuxt-ui-genui.git
-cd nuxt-ui-genui
-OPENUI_TELEMETRY_DISABLED=1 pnpm install --frozen-lockfile
-pnpm build
-pnpm dev
+# Nuxt 4 + Nuxt UI 4 app
+npm install @nuxt-ui-genui/vue@alpha @nuxt-ui-genui/nuxt@alpha @nuxt/ui vue zod @openuidev/vue-lang @tanstack/charts
 ```
 
-`pnpm dev` builds the packages and starts the playground at http://localhost:3000. Set `OPENUI_TELEMETRY_DISABLED=1` for all repo commands to silence lang-core install telemetry.
+The `@alpha` suffix is required: `alpha` is the supported dist-tag; never install from `latest`. With pnpm: `pnpm add @nuxt-ui-genui/vue@alpha @nuxt-ui-genui/nuxt@alpha @nuxt/ui zod @openuidev/vue-lang @tanstack/charts`. Plain Vue hosts need only `@nuxt-ui-genui/vue@alpha` plus `zod @openuidev/vue-lang` and their own renderers.
 
-### Use the renderer in Nuxt
+### Nuxt UI 4 styling
+
+Register the module, keep `@nuxt/ui` in `modules`, and load Nuxt UI's styles:
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ['@nuxt-ui-genui/nuxt', '@nuxt/ui']
+  modules: ['@nuxt-ui-genui/nuxt', '@nuxt/ui'],
+  css: ['~/assets/css/main.css'],
+  ssr: false // required until the upstream renderer supports SSR
 })
 ```
 
+```css
+/* app/assets/css/main.css */
+@import "tailwindcss";
+@import "@nuxt/ui";
+```
+
+### Complete minimal example
+
+The whole contract in one file — register the module, allowlist the built-in renderers, and render an OpenUI Lang program. `root = Card(...)` is required: a bare `Card(...)` renders nothing.
+
 ```vue
+<!-- app/pages/index.vue -->
 <script setup lang="ts">
 import { createNuxtUILibrary } from '@nuxt-ui-genui/vue'
 import * as sfc from '@nuxt-ui-genui/vue/sfc'
 
-const library = createNuxtUILibrary({ ...sfc })
+const library = createNuxtUILibrary({ renderers: sfc })
+
+const program = `root = Card(TextContent("Hello from OpenUI"), TextContent("Rendered from a plain-text OpenUI Lang program."))`
+
+const streaming = ref(false)
+function onAction(action: unknown) {
+  console.log('action', action)
+}
 </script>
 
 <template>
@@ -82,18 +114,47 @@ const library = createNuxtUILibrary({ ...sfc })
 </template>
 ```
 
-The route behind `program` can answer with plain text, SSE, or NDJSON; the `auto` stream adapter reads all three from the response content type. Pass a different adapter to `createFetchTransport({ adapter })` when needed, or supply a custom `GenUIStreamAdapter`. Add `?format=ui-stream` to the playground route if you need the Vercel AI SDK UI-message-stream protocol instead.
+Pair this with `nuxt.config.ts` (`modules: ['@nuxt-ui-genui/nuxt', '@nuxt/ui']`, `css: ['~/assets/css/main.css']`, `ssr: false`) and `app/assets/css/main.css` (`@import "tailwindcss"; @import "@nuxt/ui";`) as shown above. Serving the program from your own route works too — answer with plain text, SSE, or NDJSON and `createFetchTransport({ adapter })` reads it (`auto` by default).
+
+### Use the renderer in Nuxt
+
+```vue
+<script setup lang="ts">
+import { createNuxtUILibrary } from '@nuxt-ui-genui/vue'
+import * as sfc from '@nuxt-ui-genui/vue/sfc'
+
+const library = createNuxtUILibrary({ renderers: sfc })
+</script>
+
+<template>
+  <NuxtGenUI
+    :library="library"
+    :response="program"
+    :is-streaming="streaming"
+    @action="onAction"
+  />
+</template>
+```
+
+The route behind `program` can answer with plain text, SSE, or NDJSON; the `auto` stream adapter reads all three from the response content type. Pass a different adapter to `createFetchTransport({ adapter })` when needed, or supply a custom `GenUIStreamAdapter`. `?format=ui-stream` (Vercel AI SDK UI-message-stream protocol) is supported **only by the playground's own `/api/chat` route** — it is a property of that server route, not of the published packages.
 
 ### Plain Vue 3 hosts
 
-Nuxt UI renderers need a Nuxt build. For a plain Vue SPA, Laravel + Inertia, or similar, register the client-only global component and supply your own renderers:
+Nuxt UI renderers need a Nuxt build. For a plain Vue SPA, Laravel + Inertia, or similar, install only `@nuxt-ui-genui/vue`, register the client-only global component, and build a library from **your own renderers**. Use `createGenUILibrary` (minimal, nothing Nuxt-bound) rather than `createNuxtUILibrary`, whose built-in Nuxt UI renderers require a Nuxt build:
 
 ```ts
-import { createApp } from 'vue'
-import { createGenUI, createNuxtUILibrary } from '@nuxt-ui-genui/vue'
+import { createApp, h } from 'vue'
+import { createGenUI, createGenUILibrary } from '@nuxt-ui-genui/vue'
 import MyCard from './MyCard.vue'
 
-const library = createNuxtUILibrary({ renderers: { Card: MyCard } })
+const library = createGenUILibrary({
+  renderers: {
+    Card: MyCard,
+    // or a render function instead of an SFC:
+    // TextContent: ({ props }) => h('p', String(props.text ?? '')),
+  },
+})
+
 createApp(App).use(createGenUI()).mount('#app')
 ```
 
@@ -101,14 +162,16 @@ createApp(App).use(createGenUI()).mount('#app')
 <GenUIRenderer :library="library" :response="program" @action="onAction" />
 ```
 
+The plain-Vue entry needs no `@nuxt/ui`, no Tailwind, and no Nuxt module; you own the markup your renderers produce. Client-only registration (e.g. `<ClientOnly>`, or mounting after hydration) is required — renderer output is client-side. `@nuxt-ui-genui/nuxt` is optional in this scenario.
+
 ## Packages
 
 Only two packages are published; all shared layers are bundled into them and kept private in the workspace.
 
 | Package | Purpose |
 | --- | --- |
-| `@nuxt-ui-genui/vue` | The whole framework for Vue 3 and Nuxt UI: server-safe library creation, Zod 4 schemas, system prompts, 71 built-in component definitions, compiled Vue SFC renderers (`/sfc`), the chat client, stream adapters (`plainText`/`sse`/`ndjson`/`auto` + `GenUIStreamAdapter`), the plain-Vue `GenUIRenderer` + `createGenUI()` plugin, and server helpers (`/server`). No AI SDK dependency. |
-| `@nuxt-ui-genui/nuxt` | Nuxt module with the auto-imported `<NuxtGenUI>`, plus a `/vue-plugin` compatibility entry. Depends on `@nuxt-ui-genui/vue`. |
+| [`@nuxt-ui-genui/vue`](https://www.npmjs.com/package/@nuxt-ui-genui/vue) | The whole framework for Vue 3 and Nuxt UI: server-safe library creation, Zod 4 schemas, system prompts, 71 built-in component definitions, compiled Vue SFC renderers (`/sfc`), the chat client, stream adapters (`plainText`/`sse`/`ndjson`/`auto` + `GenUIStreamAdapter`), the plain-Vue `GenUIRenderer` + `createGenUI()` plugin, and server helpers (`/server`). No AI SDK dependency. |
+| [`@nuxt-ui-genui/nuxt`](https://www.npmjs.com/package/@nuxt-ui-genui/nuxt) | Nuxt module with the auto-imported `<NuxtGenUI>`, plus a `/vue-plugin` compatibility entry. Depends on `@nuxt-ui-genui/vue`. |
 | `apps/playground` | Reference AI Operations Center with live and deterministic modes (private; not published). |
 
 Bundled, unpublished workspace layers: `core`, `components`, `chat`, `chat-ui`, `server`. There is no published `@nuxt-ui-genui/ai-sdk`; the playground demonstrates the Vercel AI SDK as an **optional demo transport** in `apps/playground/server/utils/ai-sdk-transport.ts`, never as a framework dependency.
@@ -212,9 +275,25 @@ If you already use the Vercel AI SDK, the playground includes a self-contained *
 
 A fresh checkout needs `pnpm install` and `pnpm build` before `pnpm typecheck` or `pnpm test`, because workspace consumers import built `dist` output.
 
+## Contributing
+
+Work from source in the pnpm monorepo (pnpm 9; `pnpm install` needs `$env:CI="true"` + `--no-frozen-lockfile` on Windows):
+
+```bash
+pnpm install
+pnpm build          # builds packages before apps (topological); always build packages before trusting a browser check
+pnpm typecheck
+pnpm test           # OPENUI_TELEMETRY_DISABLED=1
+pnpm verify:release # full release gate: build + package + clean-consumer checks
+pnpm dev            # builds packages, then starts the playground
+```
+
+`pnpm build` runs the packages first, so a packaging mistake surfaces as a build error. The playground consumes the **built** packages, not sources. Nothing is published without explicit approval, always `--tag alpha`, and no commits/pushes without approval.
+
 ## Learn more
 
 - [OpenUI Lang overview](https://www.openui.com/docs/openui-lang/overview)
+- [Compatibility matrix + alpha release checklist](docs/release.md)
 - [Expanded component contracts](docs/nuxt-ui-expanded-components.md)
 - [Full-parity design note](docs/superpowers/specs/2026-11-11-nuxt-genui-full-parity-design.md)
 - [SP1 design note](docs/superpowers/specs/2026-11-08-nuxt-genui-sp1-design.md)

@@ -67,7 +67,12 @@ function handleParseResult(result: ParseResult | null) {
 <template>
   <ClientOnly>
     <Renderer :response="response ?? null" :library="library" :is-streaming="isStreaming" :on-action="handleAction" :on-error="handleError" :on-parse-result="handleParseResult" :tool-provider="toolProvider" :query-loader="queryLoader" :on-state-update="onStateUpdate" :initial-state="initialState" />
-    <div v-if="isDev && (devErrors.length || devUnresolved.length || devOrphaned.length)" class="fixed bottom-2 right-2 z-50 max-h-40 max-w-md overflow-auto rounded border border-error/50 bg-error/10 p-2 text-[10px]">
+    <!--
+      Diagnostics only describe a *finished* program. While a response streams,
+      forward references (`root = Card([stats])` before `stats` arrives) are
+      expected, so surfacing them here would flash a fake error on every turn.
+    -->
+    <div v-if="isDev && !isStreaming && (devErrors.length || devUnresolved.length || devOrphaned.length)" class="fixed bottom-2 right-2 z-50 max-h-40 max-w-md overflow-auto rounded border border-error/50 bg-error/10 p-2 text-[10px]">
       <p v-if="devErrors.length" class="font-bold">OpenUI parse errors ({{ devErrors.length }})</p>
       <ul><li v-for="(e, i) in devErrors" :key="'e' + i"><code>{{ e.code ?? 'error' }}</code>: {{ e.message }}</li></ul>
       <p v-if="devUnresolved.length" class="font-bold">Unresolved references ({{ devUnresolved.length }})</p>

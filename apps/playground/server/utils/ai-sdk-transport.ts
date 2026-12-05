@@ -43,8 +43,31 @@ export interface StreamGenUIOptions {
  * gets a generic message it can show.
  */
 const streamOnError = (e: unknown) => {
-  console.error('[genui] model stream failed', e)
+  const error = e as { name?: unknown, message?: unknown, statusCode?: unknown, responseBody?: unknown, data?: unknown, isRetryable?: unknown }
+  console.error('[genui] model stream failed', {
+    name: typeof error.name === 'string' ? error.name : undefined,
+    message: typeof error.message === 'string' ? error.message : undefined,
+    statusCode: typeof error.statusCode === 'number' ? error.statusCode : undefined,
+    responseBody: safeProviderText(error.responseBody),
+    data: safeProviderText(error.data),
+    isRetryable: typeof error.isRetryable === 'boolean' ? error.isRetryable : undefined
+  })
   return 'The model request failed. Check the server logs for details.'
+}
+
+/** Provider diagnostics may be verbose; never forward credentials into logs. */
+function safeProviderText(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined
+  let text: string
+  try {
+    text = typeof value === 'string' ? value : JSON.stringify(value)
+  } catch {
+    return undefined
+  }
+  return text
+    .replace(/(Bearer\s+)[^\s"']+/gi, '$1[redacted]')
+    .replace(/("(?:apiKey|api_key|authorization|access_token|secret|token)"\s*:\s*")[^"]+/gi, '$1[redacted]')
+    .slice(0, 4000)
 }
 
 /** Stream the AI SDK's UI-message-stream protocol (for `?format=ui-stream`). */
@@ -58,8 +81,7 @@ export async function streamGenUI(options: StreamGenUIOptions) {
       model: openai.chat(live.model),
       system: systemPrompt,
       messages: converted,
-      stopWhen: stepCountIs(stopAfter),
-      temperature: 0
+      stopWhen: stepCountIs(stopAfter)
     })
     return result.toUIMessageStreamResponse({ onError: streamOnError })
   }
@@ -85,7 +107,7 @@ export async function streamGenUIText(options: StreamGenUIOptions) {
       system: systemPrompt,
       messages: converted,
       stopWhen: stepCountIs(stopAfter),
-      temperature: 0
+      onError: ({ error }) => { streamOnError(error) }
     })
     return result.toTextStreamResponse()
   }

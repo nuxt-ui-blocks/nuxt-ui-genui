@@ -5,20 +5,24 @@
 [![CI](https://github.com/nuxt-ui-blocks/nuxt-ui-genui/actions/workflows/ci.yml/badge.svg)](https://github.com/nuxt-ui-blocks/nuxt-ui-genui/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Generative UI for Nuxt 4. Your model returns [OpenUI Lang](https://www.openui.com/docs/openui-lang/overview); this library renders it as allowlisted [Nuxt UI](https://ui.nuxt.com/) components such as cards, charts, tables, forms, and dialogs while the response streams in.
+Generative UI for Nuxt 4. Your model returns [OpenUI Lang](https://www.openui.com/docs/openui-lang/overview); this library renders that text with allowlisted [Nuxt UI](https://ui.nuxt.com/) components. A streaming response becomes cards, charts, tables, forms, and dialogs without generated JavaScript or Vue templates reaching the browser.
+
+![Recording of the AI Operations Center playground in dark mode generating a vendor comparison card with a table and chart from OpenUI Cloud, then selecting a vendor and submitting the form](docs/images/ai-operations-center.gif)
+
+*The playground streaming a vendor comparison from OpenUI Cloud, then recording the form submission in the audit log.*
 
 What you get:
 
 - A strict component allowlist: the model picks from defined components, never raw JavaScript or Vue templates.
 - A framework-agnostic chat client that speaks plain OpenUI Lang text over any HTTP endpoint or transport.
-- First-class stream adapters (`plainText`, `sse`, `ndjson`, `auto`) plus a `GenUIStreamAdapter` seam for any backend protocol — plain HTTP, LangGraph, AG-UI, OpenUI Cloud, or the Vercel AI SDK.
+- First-class stream adapters (`plainText`, `sse`, `ndjson`, `auto`) plus a `GenUIStreamAdapter` seam for any backend protocol: plain HTTP, LangGraph, AG-UI, OpenUI Cloud, or the Vercel AI SDK.
 - A reference "AI Operations Center" playground with live and deterministic modes.
 
 The published surface is exactly two packages: `@nuxt-ui-genui/vue` (Vue 3 / Nuxt UI, any framework) and `@nuxt-ui-genui/nuxt` (Nuxt module + `<NuxtGenUI>`). Everything else is bundled into those two.
 
-> **Alpha preview.** `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are published under the **`alpha`** tag; install with `@alpha`. Current alpha: `vue@0.1.0-alpha.3`, `nuxt@0.1.0-alpha.3`. The API is unstable. This project targets **Nuxt 4 + Nuxt UI 4 only** and is built on the pre-1.0 `@openuidev/vue-lang` 0.4.x renderer. Never publish with `--tag latest`; npm requires a `latest` tag to exist (it rejects deletion) but `alpha` is the supported pointer. See the [release guide](docs/release.md) for the compatibility matrix and checklist. The playground chat route is demo-only — no auth, authorization, rate limiting, or production middleware.
+> **Alpha preview.** `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are published under the **`alpha`** tag; install with `@alpha`. Current alpha: `vue@0.1.0-alpha.3`, `nuxt@0.1.0-alpha.3`. The API is unstable. This project targets **Nuxt 4 + Nuxt UI 4 only** and is built on the pre-1.0 `@openuidev/vue-lang` 0.4.x renderer. Never publish with `--tag latest`; npm requires a `latest` tag to exist (it rejects deletion) but `alpha` is the supported pointer. See the [release guide](docs/release.md) for the compatibility matrix and checklist. The playground chat route is demo-only: no auth, authorization, rate limiting, or production middleware.
 
-Verified for this alpha: `pnpm build`, `pnpm typecheck`, `pnpm test`, and `pnpm verify:release` pass, and both the dev server and the built production server were smoke-tested in a browser (streamed full card render, plain-text `/api/chat`, generated form submit to `/api/operations`, no console errors).
+Verified for this alpha: `pnpm build`, `pnpm typecheck`, `pnpm test`, and `pnpm verify:release` pass. Both the dev server and the built production server were smoke-tested in a browser: streamed full card render, plain-text `/api/chat`, generated form submit to `/api/operations`, no console errors.
 
 ## Contents
 
@@ -52,7 +56,7 @@ User prompt → /api/chat → model → OpenUI Lang text → chat client → ren
 
 - Node.js 20.19+ (or 22.12+); pnpm 9+ (npm works too).
 - **Nuxt path:** a Nuxt 4 app with Nuxt UI 4.
-- **Plain Vue path:** Vue 3 plus your own renderers — Nuxt UI SFCs require a Nuxt build (see [Plain Vue 3 hosts](#plain-vue-3-hosts)).
+- **Plain Vue path:** Vue 3 plus your own renderers, because Nuxt UI SFCs require a Nuxt build (see [Plain Vue 3 hosts](#plain-vue-3-hosts)).
 - If you use `@nuxt-ui-genui/vue/sfc`, add `@tanstack/charts ^1.5.0` (optional peer used by `Chart`).
 - Keep `ssr: false` until the upstream renderer supports SSR (see [Host responsibilities and limits](#host-responsibilities-and-limits)).
 
@@ -86,7 +90,7 @@ export default defineNuxtConfig({
 
 ### Complete minimal example
 
-The whole contract in one file — register the module, allowlist the built-in renderers, and render an OpenUI Lang program. `root = Card(...)` is required: a bare `Card(...)` renders nothing.
+The whole contract in one file: register the module, allowlist the built-in renderers, and render an OpenUI Lang program. `root = Card(...)` is required: a bare `Card(...)` renders nothing.
 
 ```vue
 <!-- app/pages/index.vue -->
@@ -114,7 +118,7 @@ function onAction(action: unknown) {
 </template>
 ```
 
-Pair this with `nuxt.config.ts` (`modules: ['@nuxt-ui-genui/nuxt', '@nuxt/ui']`, `css: ['~/assets/css/main.css']`, `ssr: false`) and `app/assets/css/main.css` (`@import "tailwindcss"; @import "@nuxt/ui";`) as shown above. Serving the program from your own route works too — answer with plain text, SSE, or NDJSON and `createFetchTransport({ adapter })` reads it (`auto` by default).
+Pair this with `nuxt.config.ts` (`modules: ['@nuxt-ui-genui/nuxt', '@nuxt/ui']`, `css: ['~/assets/css/main.css']`, `ssr: false`) and `app/assets/css/main.css` (`@import "tailwindcss"; @import "@nuxt/ui";`) as shown above. Serving the program from your own route works too: answer with plain text, SSE, or NDJSON and `createFetchTransport({ adapter })` reads it (`auto` by default).
 
 ### Use the renderer in Nuxt
 
@@ -136,7 +140,7 @@ const library = createNuxtUILibrary({ renderers: sfc })
 </template>
 ```
 
-The route behind `program` can answer with plain text, SSE, or NDJSON; the `auto` stream adapter reads all three from the response content type. Pass a different adapter to `createFetchTransport({ adapter })` when needed, or supply a custom `GenUIStreamAdapter`. `?format=ui-stream` (Vercel AI SDK UI-message-stream protocol) is supported **only by the playground's own `/api/chat` route** — it is a property of that server route, not of the published packages.
+The route behind `program` can answer with plain text, SSE, or NDJSON; the `auto` stream adapter reads all three from the response content type. Pass a different adapter to `createFetchTransport({ adapter })` when needed, or supply a custom `GenUIStreamAdapter`. `?format=ui-stream` (Vercel AI SDK UI-message-stream protocol) is supported **only by the playground's own `/api/chat` route**. It is a property of that server route, not of the published packages.
 
 ### Plain Vue 3 hosts
 
@@ -162,7 +166,7 @@ createApp(App).use(createGenUI()).mount('#app')
 <GenUIRenderer :library="library" :response="program" @action="onAction" />
 ```
 
-The plain-Vue entry needs no `@nuxt/ui`, no Tailwind, and no Nuxt module; you own the markup your renderers produce. Client-only registration (e.g. `<ClientOnly>`, or mounting after hydration) is required — renderer output is client-side. `@nuxt-ui-genui/nuxt` is optional in this scenario.
+The plain-Vue entry needs no `@nuxt/ui`, no Tailwind, and no Nuxt module; you own the markup your renderers produce. Client-only registration (e.g. `<ClientOnly>`, or mounting after hydration) is required, because renderer output is client-side. `@nuxt-ui-genui/nuxt` is optional in this scenario.
 
 ## Packages
 
@@ -200,13 +204,13 @@ The playground is live by default. Configure it in `apps/playground/.env` (gitig
 | `GENAI_PROVIDER` | unset | Provider selection: `mock`, `openai-compatible`, or `openui-cloud`. Unset keeps the legacy behavior below. |
 | `GENAI_API_KEY` | none | API key for the OpenAI-compatible endpoint. `THESYS_API_KEY` is used only as a fallback value. |
 | `GENAI_BASE_URL` | `http://127.0.0.1:8317/v1` | OpenAI-compatible gateway. A Thesys endpoint is never assumed. |
-| `GENAI_MODEL` | `gemini-3.5-flash-lite` | Model name sent to the gateway. For `openui-cloud`, `GENAI_MODEL` is required and uses `{provider}/{model}` ids (for example `openai/gpt-5`); no default is assumed. |
+| `GENAI_MODEL` | `gemini-3.5-flash-lite` | Model name sent to the gateway. For `openui-cloud`, `GENAI_MODEL` is required and uses bare `{provider}/{model}` ids. Free models end in `-free`, for example `google/gemini-3.6-flash-free`; paid models such as `openai/gpt-5` need Gateway credits or BYOK. No default is assumed. |
 | `GENAI_MOCK` | unset | Set to `1` to stream fixed, deterministic programs with no network calls. |
 | `THESYS_API_KEY` | none | Server-only OpenUI Cloud key for `GENAI_PROVIDER=openui-cloud`. Never sent to the browser. |
 
-An explicit `GENAI_PROVIDER` overrides legacy `GENAI_MOCK`/`GENAI_LIVE`; with no provider variable, legacy behavior is unchanged. With no key and no mock, `/api/chat` returns 503 instead of silently serving demo data. The UI badge shows `live · <model>`, `mock · deterministic`, or `not configured`; with OpenUI Cloud configured it shows `openui cloud · <model>`. Only a generic local OpenAI-compatible gateway has been verified; hosted providers are not claimed as tested. See the [OpenUI Cloud smoke guide](docs/openui-cloud-smoke.md) for the optional manual check.
+An explicit `GENAI_PROVIDER` overrides legacy `GENAI_MOCK`/`GENAI_LIVE`; with no provider variable, legacy behavior is unchanged. With no key and no mock, `/api/chat` returns 503 instead of silently serving demo data. The UI badge shows `live · <model>`, `mock · deterministic`, or `not configured`; with OpenUI Cloud configured it shows `openui cloud · <model>`. OpenUI Cloud has been verified end to end with its free `google/gemini-*` models: streamed card, chart, table, and a submitted form. Paid models need Gateway credits or BYOK. A generic local OpenAI-compatible gateway is also verified. Other hosted providers are not claimed as tested. See the [OpenUI Cloud smoke guide](docs/openui-cloud-smoke.md) for the manual check.
 
-> **Demo only:** the playground chat route is a demo, not a production template — no auth, authorization, rate limiting, or production middleware.
+> **Demo only:** the playground chat route is a demo, not a production template: no auth, authorization, rate limiting, or production middleware.
 
 ## Integrating a backend
 
@@ -228,8 +232,8 @@ const chat = createGenUIChat({
   transport: createFetchTransport({ api: '/api/chat', adapter: sseAdapter })
 })
 
-// Any protocol — LangGraph, AG-UI, OpenUI Cloud, the Vercel AI SDK — becomes
-// OpenUI Lang by implementing one method:
+// Any backend protocol (LangGraph, AG-UI, OpenUI Cloud, the Vercel AI SDK)
+// becomes OpenUI Lang by implementing one method:
 const custom: GenUIStreamAdapter = {
   async *parse(response) {
     for await (const chunk of myBackendStream(response)) yield chunk

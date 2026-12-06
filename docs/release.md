@@ -1,6 +1,6 @@
 # Release: compatibility matrix and alpha checklist
 
-This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.3`, `nuxt@0.1.0-alpha.3`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Always publish with `--tag alpha`, never `--tag latest`. npm requires a `latest` dist-tag to exist and rejects deleting it (`400 Bad Request`), so a `latest` tag will exist; it must never be the install path people are told to use. `alpha` is the only supported pointer.
+This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.4`, `nuxt@0.1.0-alpha.4`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Always publish with `--tag alpha`, never `--tag latest`. npm requires a `latest` dist-tag to exist and rejects deleting it (`400 Bad Request`), so a `latest` tag will exist; it must never be the install path people are told to use. `alpha` is the only supported pointer. GitHub Releases publish the `alpha` tag automatically through `.github/workflows/publish.yml`; `latest` stays a separate, deliberate step.
 
 ## Compatibility matrix
 
@@ -36,19 +36,37 @@ The Vue OpenUI renderer is pre-1.0 and renders an empty wrapper under `renderToS
 
 Set `OPENUI_TELEMETRY_DISABLED=1` before every command in this checklist (PowerShell: `$env:OPENUI_TELEMETRY_DISABLED='1'`).
 
-1. Bump `version` in the two public packages `packages/vue/package.json` and `packages/nuxt/package.json` (currently both `0.1.0-alpha.3`). The five private layers keep a matching version but are never published.
+1. Bump `version` in the two public packages `packages/vue/package.json` and `packages/nuxt/package.json` (currently both `0.1.0-alpha.4`). The five private layers keep a matching version but are never published.
    Keep the inter-package dependency current too: `packages/nuxt` must depend on the published `@nuxt-ui-genui/vue` **version**, never `workspace:*`. npm does not rewrite the pnpm `workspace:` protocol, so a published manifest keeps the raw specifier and every external install of the module fails — that is exactly what broke `@nuxt-ui-genui/nuxt@0.1.0-alpha.1`. `scripts/verify-packages.mjs` now fails on any `workspace:` specifier in `dependencies`, `optionalDependencies`, or `peerDependencies` (`devDependencies` are exempt).
-2. Add the release entry to the changelog (create or update a root `CHANGELOG.md`; no changelog file exists yet).
+2. Add the release entry to the root `CHANGELOG.md`.
 3. `pnpm build` — exit 0.
 4. `pnpm verify:release` — `build + verify:packages + verify:consumer`; all steps must exit 0.
 5. Mock-mode smoke: start the playground with `GENAI_MOCK=1` (e.g. `GENAI_MOCK=1 OPENUI_TELEMETRY_DISABLED=1 pnpm dev`) — the Operations Center badge reads `mock · deterministic` and one prompt streams a program.
 6. Manual cloud smoke: per [docs/openui-cloud-smoke.md](docs/openui-cloud-smoke.md) — user creates the key, sets `apps/playground/.env` (gitignored; key never committed), runs `pnpm dev`, the badge reads `openui cloud · <model>`, and one prompt renders a streamed program. Completed for 0.1.0-alpha.1 with `google/gemini-3.1-flash-lite-free`; repeat when changing models or provider paths.
 7. Obtain **explicit approval** from the user before publishing. Publishing needs an interactive npm OTP / web-auth from the user (a prior attempt failed with `npm error code EOTP`); the assistant never reads or logs tokens.
-8. Publish ONLY the two public packages from inside each package dir with `npm publish --tag alpha --access public`, in this order (nuxt depends on vue):
-   1. `cd packages/vue && npm publish --tag alpha --access public`
-   2. `cd packages/nuxt && npm publish --tag alpha --access public`
-   Confirm with `npm view @nuxt-ui-genui/vue@alpha version` and `npm view @nuxt-ui-genui/nuxt@alpha version`. **Never** use `--tag latest` or omit the tag (omitting it publishes to `latest`). A git tag is optional and only created if the user asks for one.
-9. Keep `latest` harmless. npm **requires** a `latest` dist-tag and returns `400 Bad Request` for any `DELETE .../dist-tags/latest`, so it cannot be removed. After publishing, repoint it at the newest good version so a plain `npm install` never lands on a broken build: `npm dist-tag add @nuxt-ui-genui/<pkg>@<version> latest`. Use `npm view @nuxt-ui-genui/<pkg> dist-tags --json` to check.
+8. Publish through the GitHub Release workflow. Create a GitHub Release whose tag is exactly `v<version>` (for example `v0.1.0-alpha.4`) on the release commit. Publishing the release triggers [`.github/workflows/publish.yml`](../.github/workflows/publish.yml), which:
+   - checks the tag against every workspace package version with `scripts/verify-release-version.mjs`;
+   - runs `pnpm verify:release`;
+   - publishes `@nuxt-ui-genui/vue` first, then `@nuxt-ui-genui/nuxt`, with `--tag alpha --access public --provenance`;
+   - skips a package version that is already published, so a retried release is safe.
+
+   You can also run the workflow manually from the Actions tab with the same tag. Confirm with `npm view @nuxt-ui-genui/vue@alpha version` and `npm view @nuxt-ui-genui/nuxt@alpha version`. **Never** use `--tag latest` or omit the tag (omitting it publishes to `latest`). A git tag is optional and only created if the user asks for one.
+
+   Manual fallback (for the first release or when workflow publishing is unavailable): publish ONLY the two public packages from inside each package dir, in this order (nuxt depends on vue):
+   1. `cd packages/vue && npm publish --tag alpha --access public --provenance`
+   2. `cd packages/nuxt && npm publish --tag alpha --access public --provenance`
+9. Keep `latest` harmless. npm **requires** a `latest` dist-tag and returns `400 Bad Request` for any `DELETE .../dist-tags/latest`, so it cannot be removed. After publishing, repoint it at the newest good version so a plain `npm install` never lands on a broken build: `npm dist-tag add @nuxt-ui-genui/<pkg>@<version> latest`. Use `npm view @nuxt-ui-genui/<pkg> dist-tags --json` to check. This remains a separate controlled step; the release workflow only moves `alpha`.
+
+## Automated publishing setup (one-time)
+
+The release workflow authenticates with npm Trusted Publishing (OIDC), not a long-lived `NPM_TOKEN`. Configure it **separately for both packages** on npmjs.com:
+
+1. Open the package settings for `@nuxt-ui-genui/vue` and then `@nuxt-ui-genui/nuxt`.
+2. Under Trusted Publisher, choose GitHub Actions.
+3. Set organization/user `nuxt-ui-blocks`, repository `nuxt-ui-genui`, workflow filename `publish.yml`, and leave the environment empty.
+4. Allow direct `npm publish` (not only staged publishing). Optionally allow `dist-tag` changes later.
+
+The workflow needs `contents: read` and `id-token: write`. Provenance also requires the `repository` field in both public manifests; `scripts/verify-release-version.mjs` fails if it is missing. Draft releases do not trigger publishing — publish the GitHub Release when the tag and package versions match.
 
 ## Rollback notes
 

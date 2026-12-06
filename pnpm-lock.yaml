@@ -199,7 +199,7 @@ importers:
   packages/nuxt:
     dependencies:
       '@nuxt-ui-genui/vue':
-        specifier: 0.1.0-alpha.3
+        specifier: 0.1.0-alpha.4
         version: link:../vue
       '@nuxt/kit':
         specifier: ^4.0.0

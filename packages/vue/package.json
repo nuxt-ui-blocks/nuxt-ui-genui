@@ -1,8 +1,13 @@
 {
   "name": "@nuxt-ui-genui/vue",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "description": "Provider-agnostic generative UI for Vue and Nuxt UI: OpenUI Lang renderer, built-in components, chat client, stream adapters and server helpers in one package",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nuxt-ui-blocks/nuxt-ui-genui.git",
+    "directory": "packages/vue"
+  },
   "keywords": ["openui", "generative-ui", "vue", "nuxt-ui", "chat", "streaming", "openui-lang"],
   "type": "module",
   "exports": {

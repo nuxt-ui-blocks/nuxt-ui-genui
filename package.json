@@ -10,6 +10,7 @@
     "dev": "pnpm build:packages && pnpm --filter playground dev",
     "verify:packages": "node scripts/verify-packages.mjs",
     "verify:consumer": "node scripts/verify-clean-consumer.mjs",
+    "verify:release-version": "node scripts/verify-release-version.mjs",
     "verify:release": "pnpm build && pnpm verify:packages && pnpm verify:consumer"
   },
   "engines": { "node": ">=20.19", "pnpm": ">=9" },

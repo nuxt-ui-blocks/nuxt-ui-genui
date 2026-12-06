@@ -33,8 +33,8 @@ jobs:
         with:
           node-version: '24'
           registry-url: https://registry.npmjs.org
-      - name: Use npm 11
-        run: npm install -g npm@11
+      - name: Use npm 11.21.0 or newer
+        run: npm install -g npm@^11.21.0
       - name: Enable pnpm 9
         run: |
           corepack enable
@@ -67,3 +67,18 @@ jobs:
           else
             npm publish --tag alpha --access public --provenance
           fi
+      # Requires "Allow npm dist-tag" on the Trusted Publisher config for both
+      # packages. Without it this step fails with a 2FA/permission error even
+      # though the publish above succeeded.
+      - name: Move latest dist-tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./packages/vue/package.json').version")"
+          for package in "@nuxt-ui-genui/vue" "@nuxt-ui-genui/nuxt"; do
+            echo "::group::dist-tags $package"
+            npm dist-tag ls "$package"
+            npm dist-tag add "$package@$version" latest
+            npm dist-tag ls "$package"
+            echo "::endgroup::"
+          done

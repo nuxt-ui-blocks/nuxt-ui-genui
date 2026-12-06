@@ -1,6 +1,6 @@
 # Release: compatibility matrix and alpha checklist
 
-This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.4`, `nuxt@0.1.0-alpha.4`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Always publish with `--tag alpha`, never `--tag latest`. npm requires a `latest` dist-tag to exist and rejects deleting it (`400 Bad Request`), so a `latest` tag will exist; it must never be the install path people are told to use. `alpha` is the only supported pointer. GitHub Releases publish the `alpha` tag automatically through `.github/workflows/publish.yml`; `latest` stays a separate, deliberate step.
+This is an **alpha — not stable**. `@nuxt-ui-genui/vue` and `@nuxt-ui-genui/nuxt` are the first public-facing packages, published under the `alpha` tag; the API is unstable. Current alpha tag: `vue@0.1.0-alpha.4`, `nuxt@0.1.0-alpha.4`. Those two are the **only** published packages — everything else (`core`, `components`, `chat`, `chat-ui`, `server`) is an unpublished workspace layer bundled into them. Always publish with `--tag alpha`, never `--tag latest`. npm requires a `latest` dist-tag to exist and rejects deleting it (`400 Bad Request`), so a `latest` tag will exist; it must never be the install path people are told to use. `alpha` is the only supported pointer. GitHub Releases publish the `alpha` tag automatically through `.github/workflows/publish.yml`, which also moves `latest` to the released version so a plain `npm install` never lands on an old build.
 
 ## Compatibility matrix
 
@@ -55,7 +55,7 @@ Set `OPENUI_TELEMETRY_DISABLED=1` before every command in this checklist (PowerS
    Manual fallback (for the first release or when workflow publishing is unavailable): publish ONLY the two public packages from inside each package dir, in this order (nuxt depends on vue):
    1. `cd packages/vue && npm publish --tag alpha --access public --provenance`
    2. `cd packages/nuxt && npm publish --tag alpha --access public --provenance`
-9. Keep `latest` harmless. npm **requires** a `latest` dist-tag and returns `400 Bad Request` for any `DELETE .../dist-tags/latest`, so it cannot be removed. After publishing, repoint it at the newest good version so a plain `npm install` never lands on a broken build: `npm dist-tag add @nuxt-ui-genui/<pkg>@<version> latest`. Use `npm view @nuxt-ui-genui/<pkg> dist-tags --json` to check. This remains a separate controlled step; the release workflow only moves `alpha`.
+9. Keep `latest` harmless. npm **requires** a `latest` dist-tag and returns `400 Bad Request` for any `DELETE .../dist-tags/latest`, so it cannot be removed. The release workflow moves `latest` to the released version after both packages publish, using the same OIDC identity (it needs **Allow npm dist-tag** on both Trusted Publisher configs). If that permission is missing the run fails at the dist-tag step even though publishing succeeded; fix it manually with `npm dist-tag add @nuxt-ui-genui/<pkg>@<version> latest` and use `npm view @nuxt-ui-genui/<pkg> dist-tags --json` to check. Never make `latest` the documented install path: `alpha` is the supported pointer.
 
 ## Automated publishing setup (one-time)
 
@@ -64,7 +64,7 @@ The release workflow authenticates with npm Trusted Publishing (OIDC), not a lon
 1. Open the package settings for `@nuxt-ui-genui/vue` and then `@nuxt-ui-genui/nuxt`.
 2. Under Trusted Publisher, choose GitHub Actions.
 3. Set organization/user `nuxt-ui-blocks`, repository `nuxt-ui-genui`, workflow filename `publish.yml`, and leave the environment empty.
-4. Allow direct `npm publish` (not only staged publishing). Optionally allow `dist-tag` changes later.
+4. Allow direct `npm publish` (not only staged publishing), and turn on **Allow npm dist-tag** so the workflow can move `latest`. The dist-tag permission is separate and off by default; without it the publish steps still succeed but the dist-tag step fails. `npm dist-tag` over OIDC needs npm CLI 11.21.0+ (the workflow installs `npm@^11.21.0`) and Node 22.14.0+.
 
 The workflow needs `contents: read` and `id-token: write`. Provenance also requires the `repository` field in both public manifests; `scripts/verify-release-version.mjs` fails if it is missing. Draft releases do not trigger publishing — publish the GitHub Release when the tag and package versions match.
 

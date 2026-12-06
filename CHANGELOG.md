@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-alpha.4 - 2026-12-06
+
+Both public packages now ship the same version.
+
+### Changes
+
+- `@nuxt-ui-genui/vue@0.1.0-alpha.4` has the same runtime as alpha.3. Its package metadata now includes the repository field required for npm provenance.
+- `@nuxt-ui-genui/nuxt@0.1.0-alpha.4` pins `@nuxt-ui-genui/vue@0.1.0-alpha.4` and includes the dev-diagnostics gate fix. The unresolved-reference panel is shown only after streaming finishes, so transient partial parses no longer flash an error overlay during a response.
+- Publishing is automated through `.github/workflows/publish.yml`. Publishing a GitHub Release tagged `v<version>` verifies the tag and every workspace version, runs `pnpm verify:release`, then publishes `@nuxt-ui-genui/vue` followed by `@nuxt-ui-genui/nuxt` under the `alpha` tag with provenance. Already-published versions are skipped on retry. `latest` remains a separate controlled step.
+- The README demo recording was refreshed against OpenUI Cloud with `google/gemini-3.6-flash-free`: a vendor comparison card with a table, bar chart, and submitted form.
+
 ## 0.1.0-alpha.3 - 2026-12-03
 
 Both public packages now ship the same version. No library code changed; this is a packaging and documentation release.
